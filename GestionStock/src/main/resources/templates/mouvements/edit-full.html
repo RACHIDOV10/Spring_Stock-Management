@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <title>Modifier Mouvement - Gestion Stock</title>
+    <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
+    <link href="/css/styles.css" rel="stylesheet" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+</head>
+<body class="sb-nav-fixed">
+    <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+        <a class="navbar-brand ps-3" th:href="@{/}">Gestion Stock</a>
+        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i class="fas fa-bars"></i></button>
+    </nav>
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading">Core</div>
+                        <a class="nav-link" th:href="@{/}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            Dashboard
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Gestion</div>
+                        <a class="nav-link" th:href="@{/articles}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                            Articles
+                        </a>
+                        <a class="nav-link" th:href="@{/fournisseurs}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-truck"></i></div>
+                            Fournisseurs
+                        </a>
+                        <a class="nav-link active" th:href="@{/mouvements}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-exchange-alt"></i></div>
+                            Mouvements
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Rapports</div>
+                        <a class="nav-link" th:href="@{/articles/low-stock}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                            Stock Faible
+                        </a>
+                        <a class="nav-link" th:href="@{/charts}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
+                            Statistiques
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        <div id="layoutSidenav_content">
+            <main>
+                <div class="container-fluid px-4">
+                    <h1 class="mt-4">Modifier Mouvement</h1>
+                    <ol class="breadcrumb mb-4">
+                        <li class="breadcrumb-item"><a th:href="@{/}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/mouvements}">Mouvements</a></li>
+                        <li class="breadcrumb-item active">Modifier</li>
+                    </ol>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-edit me-1"></i>
+                            Modifier le Mouvement
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/mouvements/update/{id}(id=${mouvement.id})}" th:object="${mouvement}" method="post">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="type" class="form-label">Type *</label>
+                                            <select class="form-select" id="type" th:field="*{type}" required>
+                                                <option value="">Sélectionner un type</option>
+                                                <option value="ENTREE">Entrée</option>
+                                                <option value="SORTIE">Sortie</option>
+                                            </select>
+                                            <div class="invalid-feedback" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">Type invalide</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="article" class="form-label">Article *</label>
+                                            <select class="form-select" id="article" th:field="*{article}" required>
+                                                <option value="">Sélectionner un article</option>
+                                                <option th:each="article : ${articles}" 
+                                                        th:value="${article.id}" 
+                                                        th:text="${article.designation + ' (' + article.code + ')'}">Article</option>
+                                            </select>
+                                            <div class="invalid-feedback" th:if="${#fields.hasErrors('article')}" th:errors="*{article}">Article invalide</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="quantite" class="form-label">Quantité *</label>
+                                            <input type="number" class="form-control" id="quantite" th:field="*{quantite}" min="1" required>
+                                            <div class="invalid-feedback" th:if="${#fields.hasErrors('quantite')}" th:errors="*{quantite}">Quantité invalide</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="dateMvt" class="form-label">Date *</label>
+                                            <input type="date" class="form-control" id="dateMvt" th:field="*{dateMvt}" required>
+                                            <div class="invalid-feedback" th:if="${#fields.hasErrors('dateMvt')}" th:errors="*{dateMvt}">Date invalide</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>Attention :</strong> La modification de ce mouvement affectera automatiquement le stock de l'article.
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <a th:href="@{/mouvements}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left"></i> Retour
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Enregistrer
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <footer class="py-4 bg-light mt-auto">
+                <div class="container-fluid px-4">
+                    <div class="d-flex align-items-center justify-content-between small">
+                        <div class="text-muted">Copyright &copy; Gestion Stock 2024</div>
+                        <div>
+                            <a href="#">Privacy Policy</a>
+                            &middot;
+                            <a href="#">Terms &amp; Conditions</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="/js/scripts.js"></script>
+</body>
+</html>
+
+
+
+

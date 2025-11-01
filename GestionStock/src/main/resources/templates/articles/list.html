@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <title>Articles - Gestion Stock</title>
+    <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
+    <link href="/css/styles.css" rel="stylesheet" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+</head>
+<body class="sb-nav-fixed">
+    <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+        <a class="navbar-brand ps-3" th:href="@{/}">Gestion Stock</a>
+        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i class="fas fa-bars"></i></button>
+        <form class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2 my-md-0">
+            <div class="input-group">
+                <input class="form-control" type="text" placeholder="Search for..." aria-label="Search for..." aria-describedby="btnNavbarSearch" />
+                <button class="btn btn-primary" id="btnNavbarSearch" type="button"><i class="fas fa-search"></i></button>
+            </div>
+        </form>
+        <ul class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                    <li><a class="dropdown-item" href="#!">Settings</a></li>
+                    <li><a class="dropdown-item" href="#!">Activity Log</a></li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li><a class="dropdown-item" href="#!">Logout</a></li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading">Core</div>
+                        <a class="nav-link" th:href="@{/}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            Dashboard
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Gestion</div>
+                        <a class="nav-link" th:href="@{/articles}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                            Articles
+                        </a>
+                        <a class="nav-link" th:href="@{/fournisseurs}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-truck"></i></div>
+                            Fournisseurs
+                        </a>
+                        <a class="nav-link" th:href="@{/mouvements}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-exchange-alt"></i></div>
+                            Mouvements
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Rapports</div>
+                        <a class="nav-link" th:href="@{/articles/low-stock}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                            Stock Faible
+                        </a>
+                        <a class="nav-link" th:href="@{/charts}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
+                            Statistiques
+                        </a>
+                    </div>
+                </div>
+                <div class="sb-sidenav-footer">
+                    <div class="small">Logged in as:</div>
+                    Admin
+                </div>
+            </nav>
+        </div>
+        <div id="layoutSidenav_content">
+            <main>
+                <div class="container-fluid px-4">
+                    <h1 class="mt-4">Gestion des Articles</h1>
+                    <ol class="breadcrumb mb-4">
+                        <li class="breadcrumb-item"><a th:href="@{/}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Articles</li>
+                    </ol>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-table me-1"></i>
+                            Liste des Articles
+                            <div class="float-end">
+                                <a th:href="@{/articles/new}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> Nouvel Article
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>Code</th>
+                                            <th>Désignation</th>
+                                            <th>Catégorie</th>
+                                            <th>Stock</th>
+                                            <th>Seuil Alerte</th>
+                                            <th>Prix</th>
+                                            <th>Fournisseur</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="article : ${articles}">
+                                            <td th:text="${article.code}">Code</td>
+                                            <td th:text="${article.designation}">Désignation</td>
+                                            <td th:text="${article.categorie}">Catégorie</td>
+                                            <td>
+                                                <span th:class="${article.stock <= (article.seuilAlerte != null ? article.seuilAlerte : 0) ? 'badge bg-danger' : 'badge bg-success'}" 
+                                                      th:text="${article.stock}">Stock</span>
+                                                <span th:if="${article.stock <= (article.seuilAlerte != null ? article.seuilAlerte : 0)}" 
+                                                      class="badge bg-warning ms-1" title="Stock faible">!</span>
+                                            </td>
+                                            <td th:text="${article.seuilAlerte}">Seuil</td>
+                                            <td th:text="${article.prix != null ? #numbers.formatDecimal(article.prix, 1, 2) + ' €' : 'N/A'}">Prix</td>
+                                            <td th:text="${article.fournisseur != null ? article.fournisseur.nom : 'N/A'}">Fournisseur</td>
+                                            <td>
+                                                <a th:href="@{/articles/edit/{id}(id=${article.id})}" class="btn btn-sm btn-warning me-1">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a th:href="@{/articles/delete/{id}(id=${article.id})}" 
+                                                   class="btn btn-sm btn-danger"
+                                                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet article ?')">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Filtres -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-filter me-1"></i>
+                            Filtres
+                            <div class="float-end">
+                                <span class="badge bg-info" th:text="${articles.size()}">0</span>
+                                <span class="ms-2">articles trouvés</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label for="categorieFilter" class="form-label">Catégorie</label>
+                                    <select class="form-select" id="categorieFilter" onchange="filterByCategory()">
+                                        <option value="">Toutes les catégories</option>
+                                        <option th:each="categorie : ${categories}" 
+                                                th:value="${categorie}" 
+                                                th:text="${categorie}">Catégorie</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="seuilFilter" class="form-label">Stock faible (seuil)</label>
+                                    <select class="form-select" id="seuilFilter" onchange="filterByStock()">
+                                        <option value="">Tous les stocks</option>
+                                        <option value="5">Moins de 5</option>
+                                        <option value="10">Moins de 10</option>
+                                        <option value="20">Moins de 20</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Actions</label>
+                                    <div>
+                                        <button class="btn btn-secondary btn-sm" onclick="clearFilters()">
+                                            <i class="fas fa-times"></i> Effacer les filtres
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <footer class="py-4 bg-light mt-auto">
+                <div class="container-fluid px-4">
+                    <div class="d-flex align-items-center justify-content-between small">
+                        <div class="text-muted">Copyright &copy; Gestion Stock 2024</div>
+                        <div>
+                            <a href="#">Privacy Policy</a>
+                            &middot;
+                            <a href="#">Terms &amp; Conditions</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="/js/scripts.js"></script>
+    <script>
+        function filterByCategory() {
+            const categorie = document.getElementById('categorieFilter').value;
+            if (categorie) {
+                window.location.href = '/articles/category/' + categorie;
+            } else {
+                window.location.href = '/articles';
+            }
+        }
+        
+        function filterByStock() {
+            const seuil = document.getElementById('seuilFilter').value;
+            if (seuil) {
+                window.location.href = '/articles/low-stock';
+            } else {
+                window.location.href = '/articles';
+            }
+        }
+        
+        function clearFilters() {
+            document.getElementById('categorieFilter').value = '';
+            document.getElementById('seuilFilter').value = '';
+            window.location.href = '/articles';
+        }
+    </script>
+</body>
+</html>
