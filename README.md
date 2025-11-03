@@ -44,7 +44,8 @@ static/ → fichiers CSS, JS..
 
 2.3 Diagramme d’architecture (flux global) 
 # # #
-![WhatsApp Image 2025-10-29 at 10 40 57_4c7a1172](https://github.com/user-attachments/assets/39bd73b3-5ba9-4edf-a00f-7e15f738e32f)
+<img width="2245" height="1587" alt="Arcitecture" src="https://github.com/user-attachments/assets/9e1cc0c8-f9eb-4867-931d-bbab0e398cd6" />
+
 # # #
 ![do-a-spring-boot-thymeleaf-task-for-you](https://github.com/user-attachments/assets/cad8115b-40a5-47e6-a1cd-67a4948f27cd)
 
